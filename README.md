@@ -1,6 +1,10 @@
+# Jetpack Joyride
+
+A 2D OpenGL implementation of the classic Jetpack Joyride game.
+
 ## Game Description
 
-A Jetpack Joyride like / flappy bird like 2D game wrtiien in OpenGL.  Navigate through a hazardous laboratory, collect coins, and avoid deadly zappers while trying to achieve the highest score possible!
+A Jetpack Joyride / flappy-bird style 2D game written in OpenGL. Navigate through a hazardous laboratory, collect coins, and avoid deadly zappers while trying to achieve the highest score possible!
 
 
 ## Installation and Running
