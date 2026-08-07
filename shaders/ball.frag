@@ -95,7 +95,7 @@ void main()
     pos.y /= iResolution.x/iResolution.y;
 
     float d = length(pos) * length(iResolution);
-    float dist = 1/length(pos);
+    float dist = 1.0/length(pos);
     
     //**********        Radius       **********
     
@@ -134,11 +134,11 @@ void main()
     //     color = vec4(0.0,0.0,0.0, 1.0);
     // }
 
-    float c  = smoothstep(20,50,d);
+    float c  = smoothstep(20.0,50.0,d);
 
     // color =  ((1 - c) * vec4(spriteColor, 1.0)) * texture(image, TexCoords) ;
-    color =  ((1 - c) * vec4(1.0,1.0,1.0, 1.0)) ;
-    if(d <= 45)
+    color =  ((1.0 - c) * vec4(1.0,1.0,1.0, 1.0)) ;
+    if(d <= 45.0)
     {
         color +=  ((c) * vec4(1.0,1.0,0.0, 0.2)) ;
     }

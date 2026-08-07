@@ -83,20 +83,20 @@ void main()
 
     // float d = length(end1 - gl_FragCoord.xy);
     // d = abs(d);
-    if(d < 0)
+    if(d < 0.0)
     {
-        d = d * -1;
+        d = d * -1.0;
     }
 
-    float c  = smoothstep(5,25,d);
+    float c  = smoothstep(5.0,25.0,d);
 
-    if(d > 20)
+    if(d > 20.0)
     {
         discard;
     }
 
     // color =  ((1 - c) * vec4(spriteColor, 1.0)) * texture(image, TexCoords) ;
-    color =  (1 - c) * vec4(1.0,1.0,1.0, 1.0) + c * vec4(1.0,1.0,0.0, 0.6) ;
+    color =  (1.0 - c) * vec4(1.0,1.0,1.0, 1.0) + c * vec4(1.0,1.0,0.0, 0.6) ;
     // color =   vec4(1.0,1.0,1.0, 1.0);
 }
 

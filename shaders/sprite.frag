@@ -17,7 +17,7 @@ void main()
     vec2 pos = (uv - Center) / iResolution;
     pos.y /= iResolution.x/iResolution.y;
 
-    float dist = 1/length(pos);
+    float dist = 1.0/length(pos);
     float d = length(pos) * length(iResolution);
     
     //**********        Radius       **********
