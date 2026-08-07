@@ -78,6 +78,20 @@ Shader ResourceManager::loadShaderFromFile(const char *vShaderFile, const char *
     {
         std::cout << "ERROR::SHADER: Failed to read shader files" << std::endl;
     }
+#ifdef __EMSCRIPTEN__
+    // Retarget the desktop GLSL 3.30 shaders to GLSL ES 3.00 for WebGL2.
+    auto toGLSLES = [](std::string src) {
+        const std::string from = "#version 330 core";
+        size_t pos = src.find(from);
+        if (pos != std::string::npos)
+            src.replace(pos, from.size(), "#version 300 es\nprecision highp float;\nprecision highp int;");
+        return src;
+    };
+    vertexCode = toGLSLES(vertexCode);
+    fragmentCode = toGLSLES(fragmentCode);
+    if (gShaderFile != nullptr)
+        geometryCode = toGLSLES(geometryCode);
+#endif
     const char *vShaderCode = vertexCode.c_str();
     const char *fShaderCode = fragmentCode.c_str();
     const char *gShaderCode = geometryCode.c_str();

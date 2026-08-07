@@ -6,6 +6,10 @@
 
 #include <iostream>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 // GLFW function declarations
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mode);
@@ -16,6 +20,33 @@ const unsigned int SCREEN_WIDTH = 800;
 const unsigned int SCREEN_HEIGHT = 600;
 
 Game* JetPackJoyRide = new Game(SCREEN_WIDTH, SCREEN_HEIGHT);
+
+// Window handle and per-frame step live at file scope so the browser (Emscripten)
+// main loop can drive the same code path the native while-loop uses.
+static GLFWwindow* window = nullptr;
+
+static void main_loop()
+{
+    static float lastFrame = 0.0f;
+    float currentFrame = (float)glfwGetTime();
+    float offset = (float) 6 ;
+    float deltaTime = currentFrame - lastFrame;
+    lastFrame = currentFrame;
+    glfwPollEvents();
+
+    // manage user input
+    JetPackJoyRide->ProcessInput(deltaTime);
+
+    // update game state
+    JetPackJoyRide->Update(deltaTime);
+
+    // render
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    JetPackJoyRide->Render(offset);
+
+    glfwSwapBuffers(window);
+}
 
 int main(int argc, char *argv[])
 {
@@ -28,16 +59,18 @@ int main(int argc, char *argv[])
 #endif
     glfwWindowHint(GLFW_RESIZABLE, false);
 
-    GLFWwindow* window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "JetPackJoyRide", nullptr, nullptr);
+    window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "JetPackJoyRide", nullptr, nullptr);
     glfwMakeContextCurrent(window);
 
-    // glad: load all OpenGL function pointers
-    // ---------------------------------------
+#ifndef __EMSCRIPTEN__
+    // glad: load all OpenGL function pointers (desktop only; the browser
+    // supplies the WebGL context, so no loader is required there)
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
     {
         std::cout << "Failed to initialize GLAD" << std::endl;
         return -1;
     }
+#endif
 
     glfwSetKeyCallback(window, key_callback);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
@@ -52,45 +85,19 @@ int main(int argc, char *argv[])
     // ---------------
     JetPackJoyRide->Init();
 
-    // deltaTime variables
-    // -------------------
-    float deltaTime = 0.0f;
-    float lastFrame = 0.0f;
-
+#ifdef __EMSCRIPTEN__
+    // The browser owns the frame loop; hand control to it and never return.
+    emscripten_set_main_loop(main_loop, 0, 1);
+#else
     while (!glfwWindowShouldClose(window))
-    {
-        // calculate delta time
-        // --------------------
-        float currentFrame = glfwGetTime();
-        // float offset = (float) 0.5 * glfwGetTime();
-        float offset = (float) 6 ;
-        // float offset = (float) 0 ;
-        deltaTime = currentFrame - lastFrame;
-        lastFrame = currentFrame;
-        glfwPollEvents();
-
-        // manage user input
-        // -----------------
-        JetPackJoyRide->ProcessInput(deltaTime);
-
-        // update game state
-        // -----------------
-        JetPackJoyRide->Update(deltaTime);
-
-        // render
-        // ------
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        JetPackJoyRide->Render(offset);
-
-        glfwSwapBuffers(window);
-    }
+        main_loop();
 
     // delete all resources as loaded using the resource manager
     // ---------------------------------------------------------
     ResourceManager::Clear();
     delete JetPackJoyRide;
     glfwTerminate();
+#endif
     return 0;
 }
 

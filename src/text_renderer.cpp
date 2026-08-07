@@ -55,10 +55,16 @@ void TextRenderer::Load(std::string font, unsigned int fontSize)
         unsigned int texture;
         glGenTextures(1, &texture);
         glBindTexture(GL_TEXTURE_2D, texture);
+#ifdef __EMSCRIPTEN__
+        // WebGL2 / ES3 requires a sized internal format for single-channel textures.
+        const GLint glyphInternalFormat = GL_R8;
+#else
+        const GLint glyphInternalFormat = GL_RED;
+#endif
         glTexImage2D(
             GL_TEXTURE_2D,
             0,
-            GL_RED,
+            glyphInternalFormat,
             face->glyph->bitmap.width,
             face->glyph->bitmap.rows,
             0,

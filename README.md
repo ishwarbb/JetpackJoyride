@@ -7,6 +7,15 @@ A 2D OpenGL implementation of the classic Jetpack Joyride game.
 A Jetpack Joyride / flappy-bird style 2D game written in OpenGL. Navigate through a hazardous laboratory, collect coins, and avoid deadly zappers while trying to achieve the highest score possible!
 
 
+## Play in the browser
+
+The game is compiled to WebAssembly with Emscripten and hosted on GitHub Pages:
+
+**https://ishwarbb.github.io/JetpackJoyride/**
+
+No install needed &mdash; click the canvas, press <kbd>Enter</kbd>, and hold <kbd>&uarr;</kbd> to fly. Every push to `main` rebuilds and redeploys the web version automatically. See [Building for the web](#building-for-the-web) to build it yourself.
+
+
 ## Installation and Running
 
 ### Prerequisites
@@ -42,6 +51,17 @@ make
 ```bash
 ./app
 ```
+
+### Building for the web
+
+The same sources also compile to WebAssembly / WebGL2 with [Emscripten](https://emscripten.org):
+
+```bash
+# with the emsdk toolchain installed and activated (emcc on PATH)
+bash web/build_web.sh
+```
+
+This produces `build_web/index.html` alongside the `.js`, `.wasm`, and `.data` files. Serve that folder over HTTP (for example `python -m http.server -d build_web`) and open it in a browser. The desktop CMake build above is unaffected.
 
 
 ## Features
