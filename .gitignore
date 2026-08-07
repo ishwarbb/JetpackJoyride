@@ -1,6 +1,7 @@
 # Build output
 build/
 build_web/
+build_web_tmp/
 
 # Emscripten SDK (if cloned into the repo for local web builds)
 emsdk/

@@ -16,6 +16,18 @@ set -euo pipefail
 OUT_DIR="build_web"
 mkdir -p "$OUT_DIR"
 
+# WebGL2 speaks OpenGL ES 3.0 / GLSL ES 3.00, but these shaders are authored for
+# desktop GLSL 3.30. Transform throwaway copies (the committed shaders stay as-is
+# for the native build): swap the #version directive and add the float-precision
+# qualifier that ES fragment shaders require. The rest is already ES-compatible.
+TMP_SHADERS="build_web_tmp/shaders"
+rm -rf "build_web_tmp"
+mkdir -p "$TMP_SHADERS"
+for shader in shaders/*; do
+  sed 's/^#version 330 core$/#version 300 es\nprecision highp float;\nprecision highp int;/' \
+    "$shader" > "$TMP_SHADERS/$(basename "$shader")"
+done
+
 emcc \
   src/*.cpp \
   -std=c++11 \
@@ -29,7 +41,7 @@ emcc \
   -sMAX_WEBGL_VERSION=2 \
   -sFULL_ES3=1 \
   -sALLOW_MEMORY_GROWTH=1 \
-  --preload-file shaders \
+  --preload-file "$TMP_SHADERS"@/shaders \
   --preload-file textures \
   --preload-file fonts \
   --preload-file levels \
